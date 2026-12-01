@@ -1,4 +1,5 @@
 import { API } from "./theme";
+import { apiFetch } from "./private-test-access";
 import { ApiError } from "./api-error";
 import type {
   WantValue,
@@ -236,7 +237,7 @@ export type NewStoryPayload = {
 export async function newStory(
   payload: NewStoryPayload
 ): Promise<{ session_id: string; turn: Turn; session: SessionSummary }> {
-  const res = await fetch(`${API}/story/new`, {
+  const res = await apiFetch(`${API}/story/new`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -245,7 +246,7 @@ export async function newStory(
 }
 
 export async function listScenarios(): Promise<{ scenarios: Scenario[] }> {
-  const res = await fetch(`${API}/scenarios`);
+  const res = await apiFetch(`${API}/scenarios`);
   return handle(res);
 }
 
@@ -254,7 +255,7 @@ export async function setSessionMode(
   deviceId: string,
   mode: "basic" | "advanced"
 ): Promise<{ mode: string }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/mode`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/mode`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify({ mode }),
@@ -274,7 +275,7 @@ export async function setSessionPlaySettings(
   deviceId: string,
   settings: SessionPlaySettings
 ): Promise<SessionPlaySettings> {
-  const res = await fetch(`${API}/story/session/${sessionId}/play-settings`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/play-settings`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(settings),
@@ -283,7 +284,7 @@ export async function setSessionPlaySettings(
 }
 
 export async function exportSession(sessionId: string, deviceId: string): Promise<any> {
-  const res = await fetch(`${API}/story/session/${sessionId}/export`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/export`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
@@ -302,14 +303,14 @@ export async function getSessionHistory(
   sessionId: string,
   deviceId: string
 ): Promise<{ history: HistoryTurn[]; latest_outcome?: TurnOutcome | null }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/history`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/history`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
 }
 
 export async function resetSession(sessionId: string, deviceId: string): Promise<{ reset: boolean }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/reset`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/reset`, {
     method: "POST",
     headers: deviceHeaders(deviceId),
   });
@@ -327,7 +328,7 @@ export type Disclosure = { recipient: string; claim: string; aloud: boolean };
 export type TellTargets = { turn_count: number; people: { name: string }[] };
 
 export async function getTellTargets(sessionId: string, deviceId: string): Promise<TellTargets> {
-  const res = await fetch(`${API}/story/session/${sessionId}/tell-targets`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/tell-targets`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
@@ -348,7 +349,7 @@ export async function previewOrder(
   deviceId: string,
   body: { recipient: string; text: string }
 ): Promise<OrderPreview> {
-  const res = await fetch(`${API}/story/session/${sessionId}/orders/preview`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/orders/preview`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(body),
@@ -384,7 +385,7 @@ export async function sendAction(payload: {
   move?: MoveRequest;
 }): Promise<SendActionResponse> {
   const { device_id, ...body } = payload;
-  const res = await fetch(`${API}/story/action`, {
+  const res = await apiFetch(`${API}/story/action`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(device_id) },
     body: JSON.stringify(body),
@@ -405,12 +406,12 @@ export type MovesResponse = { turn_count: number; moves: Record<MoveKind, MoveOp
 export type MovePreview = { kind: MoveKind; can_commit: boolean; issues: string[]; terms?: string; notes?: string[]; shown?: unknown };
 
 export async function getMoves(sessionId: string, deviceId: string): Promise<MovesResponse> {
-  const res = await fetch(`${API}/story/session/${sessionId}/moves`, { headers: deviceHeaders(deviceId) });
+  const res = await apiFetch(`${API}/story/session/${sessionId}/moves`, { headers: deviceHeaders(deviceId) });
   return handle(res);
 }
 
 export async function previewMove(sessionId: string, deviceId: string, move: MoveRequest): Promise<MovePreview> {
-  const res = await fetch(`${API}/story/session/${sessionId}/moves/preview`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/moves/preview`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(move),
@@ -429,7 +430,7 @@ export async function getActionRequestStatus(
   requestId: string,
   deviceId: string
 ): Promise<ActionRequestStatus> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API}/story/session/${sessionId}/action/${encodeURIComponent(requestId)}`,
     { headers: deviceHeaders(deviceId) }
   );
@@ -437,7 +438,7 @@ export async function getActionRequestStatus(
 }
 
 export async function listSessions(device_id: string): Promise<{ sessions: SessionSummary[] }> {
-  const res = await fetch(`${API}/story/sessions`, {
+  const res = await apiFetch(`${API}/story/sessions`, {
     headers: deviceHeaders(device_id),
   });
   return handle(res);
@@ -447,21 +448,21 @@ export async function getSession(
   id: string,
   deviceId: string
 ): Promise<{ session: SessionSummary; turns: Turn[] }> {
-  const res = await fetch(`${API}/story/session/${id}`, {
+  const res = await apiFetch(`${API}/story/session/${id}`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
 }
 
 export async function getLatestTurn(id: string, deviceId: string): Promise<{ turn: Turn }> {
-  const res = await fetch(`${API}/story/session/${id}/latest`, {
+  const res = await apiFetch(`${API}/story/session/${id}/latest`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
 }
 
 export async function deleteSession(id: string, deviceId: string): Promise<void> {
-  const res = await fetch(`${API}/story/session/${id}`, {
+  const res = await apiFetch(`${API}/story/session/${id}`, {
     method: "DELETE",
     headers: deviceHeaders(deviceId),
   });
@@ -476,12 +477,12 @@ export type HealthResponse = {
 };
 
 export async function getHealth(): Promise<HealthResponse> {
-  const res = await fetch(`${API}/health`);
+  const res = await apiFetch(`${API}/health`);
   return handle(res);
 }
 
 export async function getSetupCapabilities(): Promise<SetupCapabilitiesResponse> {
-  const res = await fetch(`${API}/setup/capabilities`);
+  const res = await apiFetch(`${API}/setup/capabilities`);
   return handle(res);
 }
 
@@ -508,7 +509,7 @@ export type AdminSettingsResponse = {
 };
 
 export async function getAdminSettings(adminKey: string): Promise<AdminSettingsResponse> {
-  const res = await fetch(`${API}/admin/settings`, {
+  const res = await apiFetch(`${API}/admin/settings`, {
     headers: adminHeaders(adminKey),
   });
   return handle(res);
@@ -518,7 +519,7 @@ export async function updateAdminSettings(
   adminKey: string,
   patch: Partial<AdminSettings>
 ): Promise<{ settings: AdminSettings }> {
-  const res = await fetch(`${API}/admin/settings`, {
+  const res = await apiFetch(`${API}/admin/settings`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...adminHeaders(adminKey) },
     body: JSON.stringify(patch),
@@ -542,7 +543,7 @@ export async function branchSession(
   requestId: string,
   expectedTurnCount: number
 ): Promise<BranchResponse> {
-  const res = await fetch(`${API}/story/session/${sessionId}/branch`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/branch`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify({ request_id: requestId, expected_turn_count: expectedTurnCount }),
@@ -576,7 +577,7 @@ export type NotebookTheory = {
 export type Notebook = { pins: NotebookPin[]; theories: NotebookTheory[] };
 
 export async function getNotebook(sessionId: string, deviceId: string): Promise<Notebook> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
@@ -587,7 +588,7 @@ export async function pinPassage(
   deviceId: string,
   body: { turn_number: number; paragraph_index: number; quote?: string; occurrence?: number; note?: string }
 ): Promise<{ pin: NotebookPin; created: boolean }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook/pins`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook/pins`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(body),
@@ -596,7 +597,7 @@ export async function pinPassage(
 }
 
 export async function removePin(sessionId: string, deviceId: string, pinId: string): Promise<void> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook/pins/${pinId}`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook/pins/${pinId}`, {
     method: "DELETE",
     headers: deviceHeaders(deviceId),
   });
@@ -608,7 +609,7 @@ export async function createTheory(
   deviceId: string,
   body: { title: string; body: string; pin_ids: string[] }
 ): Promise<{ theory: NotebookTheory }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook/theories`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook/theories`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(body),
@@ -622,7 +623,7 @@ export async function updateTheory(
   theoryId: string,
   body: { title?: string; body?: string; pin_ids?: string[] }
 ): Promise<{ theory: NotebookTheory }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook/theories/${theoryId}`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook/theories/${theoryId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(body),
@@ -631,7 +632,7 @@ export async function updateTheory(
 }
 
 export async function deleteTheory(sessionId: string, deviceId: string, theoryId: string): Promise<void> {
-  const res = await fetch(`${API}/story/session/${sessionId}/notebook/theories/${theoryId}`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/notebook/theories/${theoryId}`, {
     method: "DELETE",
     headers: deviceHeaders(deviceId),
   });
@@ -643,7 +644,7 @@ export async function getTurnByNumber(
   deviceId: string,
   turnNumber: number
 ): Promise<{ turn: Turn }> {
-  const res = await fetch(`${API}/story/session/${sessionId}/turn/${turnNumber}`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/turn/${turnNumber}`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
@@ -668,7 +669,7 @@ export async function getHandoverCandidates(
   sessionId: string,
   deviceId: string
 ): Promise<HandoverCandidates> {
-  const res = await fetch(`${API}/story/session/${sessionId}/handover`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/handover`, {
     headers: deviceHeaders(deviceId),
   });
   return handle(res);
@@ -685,7 +686,7 @@ export async function confirmHandover(
   deviceId: string,
   body: { request_id: string; successor_id: string; expected_turn_count: number }
 ): Promise<HandoverResponse> {
-  const res = await fetch(`${API}/story/session/${sessionId}/handover`, {
+  const res = await apiFetch(`${API}/story/session/${sessionId}/handover`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: JSON.stringify(body),
@@ -736,7 +737,7 @@ export type DuetComparison = {
 };
 
 async function duetCall<T>(deviceId: string, method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
+  const res = await apiFetch(`${API}${path}`, {
     method,
     headers: { "Content-Type": "application/json", ...deviceHeaders(deviceId) },
     body: body === undefined ? undefined : JSON.stringify(body),
